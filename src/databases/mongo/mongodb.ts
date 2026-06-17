@@ -1,12 +1,10 @@
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import mongoose from 'mongoose'
-import { Database } from '../database_abstract'
 
 import { FlightsModel } from './models/flights.model'
 
-export class MongoStrategy extends Database {
+export class MongoStrategy {
     constructor() {
-        super()
         this.getInstance()
     }
 

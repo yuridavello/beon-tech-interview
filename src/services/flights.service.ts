@@ -1,7 +1,6 @@
 import { DatabaseInstanceStrategy } from '../database'
 import { Database } from '../databases/database_abstract'
-
-import { PersonFlight } from '../types/flights'
+import { Flight, PassengerFlight } from '../types/flights'
 
 export class FlightsService {
     private readonly _db: Database
@@ -10,27 +9,21 @@ export class FlightsService {
         this._db = DatabaseInstanceStrategy.getInstance()
     }
 
-    public async getFlights() {
-        //return this._db.getFlights()
+    public async getFlights(): Promise<Flight[]> {
+        return this._db.getFlights()
     }
 
     public async updateFlightStatus(code: string) {
-        //return this._db.updateFlightStatus(code)
+        return this._db.updateFlightStatus(code)
     }
 
-    public async addFlight(flight: {
-        code: string
-        origin: string
-        destination: string
-        status: string
-    }) {
-        //return this._db.addFlight(flight)
+    public async addFlight(flight: Flight): Promise<Flight | null> {
+        return this._db.addFlight(flight)
     }
 
-    public async addFlightToPerson(
-        personId: number,
-        flightCode: string
-    ): Promise<PersonFlight | null> {
-        return this._db.addFlightToPerson(personId, flightCode)
+    public async addPassengerToFlight(
+        pasengerFlight: PassengerFlight
+    ): Promise<PassengerFlight | null> {
+        return this._db.addPassengerToFlight(pasengerFlight)
     }
 }

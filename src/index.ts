@@ -1,9 +1,9 @@
-import 'reflect-metadata';
+import 'reflect-metadata'
 
-import { Environment } from './environment';
-import { createExpressServer } from 'routing-controllers';
+import { createExpressServer } from 'routing-controllers'
+import { Environment } from './environment'
 
-import { DatabaseInstanceStrategy } from './database';
+import { DatabaseInstanceStrategy } from './database'
 
 const app = createExpressServer({
     routePrefix: '/api/v1',
@@ -11,21 +11,22 @@ const app = createExpressServer({
     validation: true,
     classTransformer: true,
     defaultErrorHandler: true,
-});
+})
 
 if (!Environment.db_type) {
     throw new Error(
-        'DB type is not defined -- please set DB_TYPE in .env. Allowed values: mongo, postgres',
-    );
+        'DB type is not defined -- please set DB_TYPE in .env. Allowed values: mongo, postgres'
+    )
 }
 
-DatabaseInstanceStrategy.setInstanceByEnv(Environment.db_type);
+//DB INIT IS ASYNC BUT NOT IN THE CONSTRUCTOR, SO THE SERVER LISTENS BEFORE THE CONNECTION WITH DB IS STABILISHED
+DatabaseInstanceStrategy.setInstanceByEnv(Environment.db_type)
 
 // Connect to In-Memory DB
 app.listen(Environment.port, () => {
     console.log(
-        `[Coding Exercise] Running at http://localhost:${Environment.port}`,
-    );
-});
+        `[Coding Exercise] Running at http://localhost:${Environment.port}`
+    )
+})
 
-export default app;
+export default app

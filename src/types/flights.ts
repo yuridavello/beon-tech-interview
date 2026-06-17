@@ -5,7 +5,7 @@ export interface Flight {
     status: string
 }
 
-export interface PersonFlight {
-    personId: number
+export interface PassengerFlight {
+    passengerId: number
     flightCode: string
 }

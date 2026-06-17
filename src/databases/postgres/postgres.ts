@@ -1,3 +1,4 @@
+import { Flight, PassengerFlight } from '../../types/flights'
 import { Database } from '../database_abstract'
 
 import { IMemoryDb, newDb } from 'pg-mem'
@@ -50,24 +51,32 @@ export class PostgreStrategy extends Database {
         return db
     }
 
-    public async getFlights() {
+    //ALL INJECTABLES, I'D PARAMETERIZE IT
+
+    public async getFlights(): Promise<Flight[]> {
         return PostgreStrategy._instance.public.many('SELECT * FROM flights')
     }
 
-    public async addFlight(flight: {
-        code: string
-        origin: string
-        destination: string
-        status: string
-    }) {
-        return PostgreStrategy._instance.public.many(
+    public async addFlight(flight: Flight): Promise<Flight | null> {
+        const [result] = await PostgreStrategy._instance.public.many(
             `INSERT INTO flights (code, origin, destination, status) VALUES ('${flight.code}', '${flight.origin}', '${flight.destination}', '${flight.status}')`
         )
+        return result || null
     }
 
-    public async addFlightToPerson(personId: number, flightCode: string) {
+    public async updateFlightStatus(code: string): Promise<Flight | null> {
         const [result] = await PostgreStrategy._instance.public.many(
-            `INSERT INTO person_flights (person_id, flight_code) VALUES (${personId}, '${flightCode}') RETURNING *`
+            `UPDATE flights SET status = 'delayed' WHERE code = '${code}' RETURNING *`
+        )
+
+        return result || null
+    }
+
+    public async addPassengerToFlight(
+        pasengerFlight: PassengerFlight
+    ): Promise<PassengerFlight | null> {
+        const [result] = await PostgreStrategy._instance.public.many(
+            `INSERT INTO person_flights (person_id, flight_code) VALUES (${pasengerFlight.passengerId}, '${pasengerFlight.flightCode}') RETURNING *`
         )
 
         return result || null
