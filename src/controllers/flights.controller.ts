@@ -1,19 +1,20 @@
 import {
-    JsonController,
-    Get,
-    Param,
-    Put,
-    Post,
     Body,
-} from 'routing-controllers';
-import { FlightsService } from '../services/flights.service';
+    Get,
+    JsonController,
+    NotFoundError,
+    Param,
+    Post,
+    Put,
+} from 'routing-controllers'
+import { FlightsService } from '../services/flights.service'
 
 @JsonController('/flights', { transformResponse: false })
 export default class FlightsController {
-    private _flightsService: FlightsService;
+    private _flightsService: FlightsService
 
     constructor() {
-        this._flightsService = new FlightsService();
+        this._flightsService = new FlightsService()
     }
 
     @Get('')
@@ -21,7 +22,7 @@ export default class FlightsController {
         return {
             status: 200,
             data: await this._flightsService.getFlights(),
-        };
+        }
     }
 
     @Put('/:code')
@@ -29,7 +30,7 @@ export default class FlightsController {
         return {
             status: 200,
             data: await this._flightsService.updateFlightStatus(code),
-        };
+        }
     }
 
     // add flight
@@ -37,15 +38,33 @@ export default class FlightsController {
     async addFlight(
         @Body()
         flight: {
-            code: string;
-            origin: string;
-            destination: string;
-            status: string;
-        },
+            code: string
+            origin: string
+            destination: string
+            status: string
+        }
     ) {
         return {
             status: 200,
             data: await this._flightsService.addFlight(flight),
-        };
+        }
+    }
+
+    @Post('/:code')
+    async addFlightToPerson(
+        @Param('code') flightCode: string,
+        @Body() { personId }: { personId: number }
+    ) {
+        const result = await this._flightsService.addFlightToPerson(
+            personId,
+            flightCode
+        )
+
+        if (!result) throw new NotFoundError('Person or flight not found')
+
+        return {
+            status: 200,
+            result,
+        }
     }
 }

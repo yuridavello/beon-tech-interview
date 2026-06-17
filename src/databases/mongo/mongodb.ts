@@ -1,25 +1,25 @@
-import { Database } from '../database_abstract';
-import mongoose from 'mongoose';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryServer } from 'mongodb-memory-server'
+import mongoose from 'mongoose'
+import { Database } from '../database_abstract'
 
-import { FlightsModel } from './models/flights.model';
+import { FlightsModel } from './models/flights.model'
 
 export class MongoStrategy extends Database {
     constructor() {
-        super();
-        this.getInstance();
+        super()
+        this.getInstance()
     }
 
     private async getInstance() {
-        const mongo = await MongoMemoryServer.create();
-        const uri = mongo.getUri();
+        const mongo = await MongoMemoryServer.create()
+        const uri = mongo.getUri()
 
         const mongooseOpts = {
             useNewUrlParser: true,
             useCreateIndex: true,
             useUnifiedTopology: true,
             useFindAndModify: false,
-        };
+        }
 
         const flights = [
             {
@@ -34,15 +34,19 @@ export class MongoStrategy extends Database {
                 destination: 'MIA',
                 status: 'ACTIVE',
             },
-        ];
+        ]
 
-        (async () => {
-            await mongoose.connect(uri, mongooseOpts);
-            await FlightsModel.create(flights);
-        })();
+        ;(async () => {
+            await mongoose.connect(uri, mongooseOpts)
+            await FlightsModel.create(flights)
+        })()
     }
 
     public async getFlights() {
-        return FlightsModel.find({});
+        return FlightsModel.find({})
+    }
+
+    public async addFlightToPerson(personId: number, flightCode: string) {
+        return null
     }
 }
